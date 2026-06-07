@@ -1,0 +1,53 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.id }} - ShopEase{% endblock %}
+{% block extra_css %}
+<style>
+    .order-container { max-width: 750px; margin: 40px auto; padding: 0 20px; }
+    .order-header { background: white; border-radius: 12px; padding: 30px; margin-bottom: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+    .order-header h1 { font-size: 1.5rem; color: #1a1a2e; margin-bottom: 15px; }
+    .order-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .meta-item label { display: block; font-size: 0.8rem; color: #888; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+    .meta-item span { font-weight: 600; color: #1a1a2e; }
+    .status-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .items-section { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+    .items-section h2 { font-size: 1.1rem; margin-bottom: 20px; color: #1a1a2e; border-bottom: 2px solid #e94560; padding-bottom: 8px; }
+    .order-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .item-name { font-weight: 600; color: #1a1a2e; }
+    .item-qty { color: #888; font-size: 0.88rem; }
+    .item-total { font-weight: 700; color: #e94560; }
+    .order-total-section { margin-top: 15px; padding-top: 15px; border-top: 2px solid #1a1a2e; display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; }
+    .shipping-section { background: white; border-radius: 12px; padding: 25px; margin-top: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="order-container">
+    <div class="order-header">
+        <h1><i class="fas fa-receipt"></i> Order #{{ order.id }}</h1>
+        <div class="order-meta">
+            <div class="meta-item"><label>Date</label><span>{{ order.created_at|date:"d M Y" }}</span></div>
+            <div class="meta-item"><label>Status</label><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></div>
+            <div class="meta-item"><label>Total</label><span style="color:#e94560;font-size:1.1rem;">₹{{ order.total_price }}</span></div>
+        </div>
+    </div>
+    <div class="items-section">
+        <h2>Order Items</h2>
+        {% for item in order.items.all %}
+        <div class="order-item">
+            <div><div class="item-name">{{ item.product.name }}</div><div class="item-qty">₹{{ item.price }} × {{ item.quantity }}</div></div>
+            <div class="item-total">₹{{ item.get_total }}</div>
+        </div>
+        {% endfor %}
+        <div class="order-total-section"><span>Total Amount</span><span>₹{{ order.total_price }}</span></div>
+    </div>
+    <div class="shipping-section">
+        <h2 style="margin-bottom:15px;color:#1a1a2e;"><i class="fas fa-map-marker-alt"></i> Shipping Details</h2>
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+        <p style="margin-top:8px;"><strong>Address:</strong> {{ order.shipping_address }}</p>
+    </div>
+    <div style="margin-top:20px;text-align:center;">
+        <a href="/orders/" style="color:#888;font-size:0.9rem;">← Back to Orders</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'store/base.html' %}
+{% block title %}Profile - ShopEase{% endblock %}
+{% block extra_css %}
+<style>
+    .profile-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .profile-header { background: linear-gradient(135deg, #1a1a2e, #0f3460); color: white; border-radius: 16px; padding: 40px; margin-bottom: 25px; display: flex; align-items: center; gap: 25px; }
+    .avatar { width: 80px; height: 80px; background: #e94560; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; }
+    .profile-info h1 { font-size: 1.6rem; margin-bottom: 5px; }
+    .profile-info p { color: #aaa; font-size: 0.9rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+    .stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+    .stat-number { font-size: 2rem; font-weight: 700; color: #e94560; }
+    .stat-label { color: #888; font-size: 0.85rem; }
+    .orders-section { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+    .orders-section h2 { font-size: 1.2rem; color: #1a1a2e; margin-bottom: 20px; border-bottom: 2px solid #e94560; padding-bottom: 10px; }
+    .order-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-delivered { background: #d4edda; color: #155724; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="avatar">{{ user.username|first|upper }}</div>
+        <div class="profile-info">
+            <h1>{{ user.username }}</h1>
+            <p><i class="fas fa-envelope"></i> {{ user.email|default:"No email set" }}</p>
+            <p><i class="fas fa-calendar"></i> Joined {{ user.date_joined|date:"d M Y" }}</p>
+        </div>
+    </div>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-number">{{ orders.count }}</div><div class="stat-label">Total Orders</div></div>
+        <div class="stat-card"><div class="stat-number">{{ orders|length }}</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-number"><i class="fas fa-star" style="font-size:1.5rem;"></i></div><div class="stat-label">Member</div></div>
+    </div>
+    <div class="orders-section">
+        <h2>Recent Orders</h2>
+        {% for order in orders|slice:":5" %}
+        <div class="order-row">
+            <div><strong>Order #{{ order.id }}</strong><div style="font-size:0.82rem;color:#888;">{{ order.created_at|date:"d M Y" }}</div></div>
+            <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            <strong style="color:#e94560;">₹{{ order.total_price }}</strong>
+            <a href="/orders/{{ order.id }}/" style="color:#1a1a2e;font-size:0.85rem;text-decoration:none;">View →</a>
+        </div>
+        {% empty %}
+        <p style="color:#888;text-align:center;padding:20px 0;">No orders yet.</p>
+        {% endfor %}
+        {% if orders.count > 5 %}<div style="text-align:center;margin-top:15px;"><a href="/orders/" style="color:#e94560;">View all orders →</a></div>{% endif %}
+    </div>
+</div>
+{% endblock %}

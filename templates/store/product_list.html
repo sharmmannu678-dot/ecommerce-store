@@ -1,0 +1,67 @@
+{% extends 'store/base.html' %}
+{% block title %}Products - ShopEase{% endblock %}
+{% block extra_css %}
+<style>
+    .shop-layout { display: grid; grid-template-columns: 240px 1fr; gap: 30px; max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+    .sidebar { background: white; border-radius: 12px; padding: 25px; height: fit-content; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+    .sidebar h3 { font-size: 1rem; margin-bottom: 15px; color: #1a1a2e; border-bottom: 2px solid #e94560; padding-bottom: 8px; }
+    .sidebar a { display: block; padding: 8px 0; color: #555; text-decoration: none; font-size: 0.9rem; border-bottom: 1px solid #f0f0f0; transition: color 0.2s; }
+    .sidebar a:hover { color: #e94560; }
+    .search-box { display: flex; gap: 10px; margin-bottom: 30px; }
+    .search-box input { flex: 1; padding: 10px 15px; border: 2px solid #eee; border-radius: 8px; font-size: 0.9rem; outline: none; }
+    .search-box input:focus { border-color: #e94560; }
+    .search-box button { background: #e94560; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 15px rgba(0,0,0,0.08); transition: transform 0.2s; }
+    .product-card:hover { transform: translateY(-4px); }
+    .product-img { height: 180px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; }
+    .product-img i { font-size: 3rem; color: rgba(255,255,255,0.5); }
+    .product-info { padding: 15px; }
+    .product-name { font-weight: 600; margin-bottom: 5px; color: #1a1a2e; font-size: 0.95rem; }
+    .product-price { color: #e94560; font-weight: 700; font-size: 1.1rem; margin-bottom: 10px; }
+    .product-category { font-size: 0.78rem; color: #888; margin-bottom: 8px; }
+    .btn-view { display: block; text-align: center; background: #1a1a2e; color: white; padding: 9px; border-radius: 6px; text-decoration: none; font-size: 0.88rem; transition: background 0.2s; }
+    .btn-view:hover { background: #e94560; }
+    .results-info { color: #888; font-size: 0.9rem; margin-bottom: 15px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="fas fa-store"></i> All Products</h1></div>
+<div class="shop-layout">
+    <div class="sidebar">
+        <h3>Categories</h3>
+        <a href="/products/">All Products</a>
+        {% for cat in categories %}
+        <a href="/products/?category={{ cat.slug }}">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+    <div>
+        <form method="GET" class="search-box">
+            <input type="text" name="search" placeholder="Search products..." value="{{ search_query }}">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+        <p class="results-info">{{ products.count }} product(s) found</p>
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-img">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% else %}
+                    <i class="fas fa-box"></i>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <div class="product-category">{{ product.category.name }}</div>
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">₹{{ product.price }}</div>
+                    <a href="/product/{{ product.slug }}/" class="btn-view">View Details</a>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color:#888;grid-column:1/-1;">No products found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
